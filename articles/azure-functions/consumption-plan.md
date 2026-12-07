@@ -1,7 +1,7 @@
 ---
 title: Azure Functions Consumption plan hosting (legacy)
 description: Learn about Azure Functions Consumption plan hosting, a legacy serverless hosting option. We recommend the Flex Consumption plan for new serverless function apps.
-ms.date: 11/10/2026
+ms.date: 12/01/2026
 ms.topic: concept-article
 ms.custom:
   - build-2024
@@ -42,6 +42,21 @@ If your app performs file operations, follow these steps to ensure it doesn't wr
 >
 > Flex Consumption apps also [run from a read-only deployment package](deployment-zip-push.md?pivots=flex-consumption-plan#run-functions-from-the-deployment-package). Migration doesn't make `/home/site/wwwroot` writable, so these file operation changes also apply when preparing your app for migration.
 
+## PowerShell managed dependencies on Linux Consumption
+
+[Managed dependencies](functions-reference-powershell.md#managed-dependencies-feature) is not supported for PowerShell apps hosted on the Linux Consumption plan. Apps that rely on a `requirements.psd1` file to automatically download and update modules from the PowerShell Gallery will fail to load those modules, which can cause startup or execution errors.
+
+### Required action
+
+If your PowerShell app uses managed dependencies, [include the modules in your app content](functions-reference-powershell.md#including-modules-in-app-content) instead:
+
+1. **Identify the modules your app uses.** Review the entries in `requirements.psd1` and any `Import-Module` statements in `profile.ps1` and your functions.
+1. **Save the modules to the `Modules` folder.** Use `Save-Module` or `Save-PSResource` to download the specific module versions your app needs to a `Modules` folder at the root of your project.
+1. **Deploy the modules with your app.** Make sure your source control and build process don't exclude the `Modules` folder.
+1. **Validate your changes.** Test application startup and representative function executions in Azure. Review startup and execution errors by using [Application Insights monitoring](functions-monitoring.md).
+
+Flex Consumption also [doesn't support managed dependencies](flex-consumption-plan.md#considerations), so migrating to Flex Consumption doesn't remove the need to include modules in your app content.
+
 ## Billing
 
 Billing is based on the number of executions, execution time, and memory used. The system aggregates usage across all functions within a function app. For more information, see [Azure Functions pricing](https://azure.microsoft.com/pricing/details/functions/).
@@ -51,6 +66,31 @@ To learn more about how to estimate costs when running in a Consumption plan, se
 ## Multiple apps in the same plan
 
 The general recommendation is for each function app to have its own Consumption plan. However, if needed, you can assign function apps in the same region to the same Consumption plan. Keep in mind that there's a [limit to the number of function apps that can run in a Consumption plan](functions-scale.md#service-limits). Function apps in the same plan still scale independently of each other.
+
+A Consumption plan is represented in Azure Resource Manager as an App Service plan (`Microsoft.Web/serverfarms`) with the `Y1` SKU and `Dynamic` tier. The resource doesn't represent virtual machines that you reserve or manage. Azure Functions manages the instances and scales function apps based on workload. Apps in the same Consumption plan scale independently.
+
+When you create a Consumption function app with `New-AzFunctionApp -Location`, the cmdlet doesn't take a plan name. Creating a named `Y1` plan separately doesn't, by itself, associate a newly created app with that plan.
+
+To move an **existing** function app to a named `Y1` plan, use Azure CLI or Azure PowerShell. The function app and target plan must be compatible.
+
+Azure CLI:
+
+```azurecli
+az functionapp update \
+  --resource-group <resource-group> \
+  --name <function-app> \
+  --plan <consumption-plan>
+```
+
+Azure PowerShell:
+
+```
+Update-AzFunctionApp `
+  -ResourceGroupName <resource-group> `
+  -Name <function-app> `
+  -PlanName <consumption-plan> `
+  -Force
+```
 
 ## Migrate to Flex Consumption
 

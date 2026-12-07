@@ -17,6 +17,10 @@ This article answers frequently asked questions (FAQs) about the SMB protocol of
 
 Azure NetApp Files supports SMB 2.1 and SMB 3.1 (which includes support for SMB 3.0). 
 
+## Which SMB versions does Azure NetApp Files negotiate with domain controllers?
+
+Azure NetApp Files uses SMB to communicate with domain controllers for domain join, machine account password rotation, and SID and name lookups. For these operations, it negotiates SMB 2.1 or SMB 3.0. It doesn't negotiate SMB 3.1 with domain controllers.
+
 ## Can I use Windows Server 2025? 
 
 Yes, Windows Server 2025 domain controllers are supported as of September 9, 2025. Windows Server 2025 domain controllers must have all cumulative security updates installed, including [KB5065426](https://support.microsoft.com/en-us/topic/september-9-2025-kb5065426-update-for-windows-server-2025-os-build-26100-6584-6a59dc6a-1ff2-48f4-b375-81e93deee5dd), released on September 9, 2025. You must also enable AES encryption (AES-256) on the Active Directory connection if you plan to introduce any Windows Server 2025 domain controllers into your Active Directory environment. For more information, see [Create and Manage Active Directory connections for Azure NetApp Files](create-active-directory-connections.md).
@@ -46,6 +50,9 @@ For environments that use Windows Server 2025 domain controllers, enable LDAP si
 >
 > After installing the October 2026 (and later) Windows security updates on Active Directory domain controllers, some environments might lose access to Azure NetApp Files SMB shares and related operations might fail (for example, “Invalid credentials” errors).
 >For the latest workaround and detailed guidance, see [KB5134907: Access to NetApp SMB shares might fail after installing the October 2026 Windows security update](https://support.microsoft.com/servicing/os/windows/docs/2026/10/access-to-netapp-smb-shares-might).
+
+> [!NOTE]
+> The October 2026 Windows security update guidance in this FAQ also applies to Microsoft Entra Domain Services deployments. Microsoft Entra Domain Services is affected by these updates in the same manner as self-managed Active Directory Domain Services environments. The recommended mitigation is to enable LDAP signing on the Azure NetApp Files Active Directory connection.
 
 ## What SMB minimum version should be configured on Windows Server 2025 domain controllers for Azure NetApp Files?
 

@@ -5,7 +5,7 @@ author: mukesh-dua
 ms.author: mukeshdua
 ms.service: azure
 ms.topic: how-to
-ms.date: 11/10/2026
+ms.date: 11/17/2026
 
 #CustomerIntent: As a tool publisher, I want to deploy my tool resource to Microsoft Discovery so that agents and investigations can use it.
 ---
@@ -257,18 +257,16 @@ az resource show \
 
 The `provisioningState` should be `Succeeded`. Creating this resource doesn't automatically add it to every project or grant access to it. In each project that needs the tool, add the existing tool through **AI Capabilities** > **Tools** and ensure the invoking identities have the required permissions.
 
+## Create the agent to run the tool
+You need to create an agent and associate the tool so that it can be executed. Follow the steps at [Create a prompt agent in Discovery Studio](https://learn.microsoft.com/azure/microsoft-discovery/how-to-agent-creation#create-a-prompt-agent-in-discovery-studio) and make sure that you attach the tool as described in step 9.
+
 ## Update an existing tool
 
 To publish a new version of a tool, repeat [Step 1](#step-1-convert-the-tool-definition-yaml-to-json) with your updated YAML, then re-run [Step 3](#step-3-create-the-tool-resource) using the same tool name. Always increment **Definition content version** so that downstream consumers can detect the change.
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Resolution |
-|---|---|---|
-| `InvalidDefinitionContent` error during create | The uploaded JSON doesn't match the tool definition schema. | Re-validate the YAML with the tool definition reference and reconvert. See [Create a tool definition](how-to-create-tool-definition.md). |
-| `ImagePullBackOff` when the tool runs | The image reference, registry permissions, or network access are incorrect. | Verify the repository and tag, the supercomputer's **kubelet UAMI** image-pull permissions, and the network and DNS path. See [Supercomputer registry access](how-to-configure-container-registry.md#supercomputer-access), including ABAC role differences. |
-| Environment variables aren't visible in the container | The file wasn't valid JSON or wasn't uploaded. | Confirm the file is a flat `{ "KEY": "value" }` JSON object and re-create the resource. |
-| `RoleAssignmentNotFound` when creating the resource | Missing RBAC on the resource group. | Assign **Contributor** or **Microsoft Discovery Platform Administrator (Preview)** at the resource group scope. |
+For definition, environment-variable, role-assignment, or image-pull errors, see [Tool deployment fails](troubleshoot-microsoft-discovery.md#tool-deployment-fails). That guidance routes you to the relevant schema, identity, registry, and network checks before you retry.
 
 ## Next steps
 

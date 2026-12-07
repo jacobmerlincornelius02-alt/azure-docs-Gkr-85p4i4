@@ -6,7 +6,6 @@ ms.author: jeevanm
 ms.service: azure-storage-mover
 ms.topic: quickstart
 ms.date: 11/04/2026
-ms.custom: references_regions
 ---
 
 # Get started with Azure Files-to-Azure Files data copy in Azure Storage Mover (preview)
@@ -20,6 +19,9 @@ This article guides you through the complete process of configuring Storage Move
 >
 > The team enables the preview for your subscriptions and contacts you when the feature is available in your regions. You can create Azure Files-to-Azure Files data copy jobs only after the preview is enabled for your subscription.
 
+> [!NOTE]
+> Data copy between storage accounts with secure endpoints is supported. To allow the Storage Mover service to work with secured storage accounts, enable Trusted Microsoft services to access your storage account within the storage account Networking resource settings. For more information, see [Trusted Azure services for Azure Storage network security](../storage/common/storage-network-security-trusted-azure-services.md#trusted-access-for-resources-registered-in-your-microsoft-entra-tenant).
+> 
 > [!IMPORTANT]
 > This feature is currently in preview. See the [Supplemental Terms of Use for Microsoft Azure Previews](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) for legal terms that apply to Azure features that are in beta, preview, or otherwise not yet released into general availability.
 
@@ -47,14 +49,7 @@ Before you begin, ensure that you have:
 > During the preview, Azure Files-to-Azure Files data copy is supported in the Azure portal only. Azure PowerShell and Azure CLI aren't supported for this scenario.
 
 > [!NOTE]
-> Storage Mover is available in these six Azure regions:
->
-> - (Europe) North Europe
-> - (Europe) Sweden Central
-> - (US) East US
-> - (US) East US 2
-> - (US) West Central US
-> - (US) West US 3
+> To see which Azure regions Azure Storage Mover is available in, check [Product availability by region](https://azure.microsoft.com/explore/global-infrastructure/products-by-region/table).
 >
 > For best performance, deploy the Storage Mover resource in the supported region closest to the target file share.
 
